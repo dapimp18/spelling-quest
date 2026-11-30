@@ -33,7 +33,7 @@ The form itself needs no setup, but the automation behind it (`.github/workflows
 2. Add it as a repo secret: **Settings &rarr; Secrets and variables &rarr; Actions &rarr; New repository secret**, named `ANTHROPIC_API_KEY`.
 3. That's it &mdash; the workflow calls the key only from GitHub's servers, never from the public form page.
 
-The workflow only processes issues opened by the GitHub usernames listed in `AUTHORIZED_LOGINS` at the top of `.github/workflows/add-words.yml` (currently just `dapimp18`) &mdash; since the repo is public, anyone could technically open an issue via the form, but only an authorized owner's submission is ever turned into a publish. Add more usernames there (comma-separated) if someone else should be able to submit words too.
+The workflow only processes issues opened by the GitHub usernames listed in `AUTHORIZED_LOGINS` at the top of `.github/workflows/add-words.yml` (currently `dapimp18` and `BenCopeImmanuel`) &mdash; since the repo is public, anyone could technically open an issue via the form, but only an authorized submitter's list is ever turned into a publish. Add more usernames there (comma-separated) if someone else should be able to submit words too.
 
 ## Hosting on GitHub Pages
 

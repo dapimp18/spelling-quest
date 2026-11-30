@@ -11,11 +11,15 @@ permissions:
 # Only these GitHub usernames can trigger a publish. Anyone else's matching
 # issue gets a polite comment and is closed without touching the word list.
 env:
-  AUTHORIZED_LOGINS: dapimp18
+  AUTHORIZED_LOGINS: dapimp18,BenCopeImmanuel
 
 jobs:
   add-words:
-    if: startsWith(github.event.issue.title, '[spelling-words]')
+    # Gate on the body marker submit.html always includes, not the title —
+    # the title box is just a normal editable field on GitHub's "new issue"
+    # page, so a submitter who retypes it (as happened in issue #4) would
+    # otherwise get silently skipped instead of a rejection/success comment.
+    if: contains(github.event.issue.body, 'Submitted via the Spelling Quest words form.') || startsWith(github.event.issue.title, '[spelling-words]')
     runs-on: ubuntu-latest
     steps:
       - name: Check submitter is authorized
@@ -34,7 +38,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh issue comment "${{ github.event.issue.number }}" --repo "${{ github.repository }}" \
-            --body "Thanks for the interest, but only the site owner can submit a word list this way."
+            --body "Thanks for the interest, but only approved submitters can publish a word list this way."
           gh issue close "${{ github.event.issue.number }}" --repo "${{ github.repository }}"
 
       - name: Checkout
