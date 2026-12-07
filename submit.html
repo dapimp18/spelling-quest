@@ -29,6 +29,14 @@
       </p>
 
       <div class="field">
+        <label for="class">Which class is this for?</label>
+        <select id="class">
+          <option value="year5-6">Year 5/6</option>
+          <option value="year3-4">Year 3/4</option>
+        </select>
+      </div>
+
+      <div class="field">
         <label for="words">This week's words</label>
         <textarea id="words" rows="5" placeholder="excellent, government, trader, voyage, disaster&#10;&#10;(comma or newline separated)"></textarea>
       </div>
@@ -57,8 +65,11 @@
 
   <script>
     const REPO = "dapimp18/spelling-quest";
+    const CLASS_LABELS = { "year5-6": "Year 5/6", "year3-4": "Year 3/4" };
 
     document.getElementById("submit-btn").addEventListener("click", () => {
+      const classId = document.getElementById("class").value;
+      const className = CLASS_LABELS[classId] || classId;
       const words = document.getElementById("words").value.trim();
       const label = document.getElementById("label").value.trim();
       const status = document.getElementById("status");
@@ -68,10 +79,11 @@
         return;
       }
 
-      const title = `[spelling-words] ${label || "New words"}`;
+      const title = `[spelling-words] ${className}: ${label || "New words"}`;
       const body = [
         `Words: ${words}`,
         `Label: ${label}`,
+        `Class: ${classId}`,
         "",
         "(Submitted via the Spelling Quest words form.)",
       ].join("\n");

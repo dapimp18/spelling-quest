@@ -74,6 +74,24 @@ a { color: var(--primary); }
   font-size: 1.6rem;
 }
 
+.header-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.class-select {
+  width: auto;
+  padding: 8px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--primary-dim);
+  color: var(--primary);
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
 nav.tabs {
   display: flex;
   gap: 6px;

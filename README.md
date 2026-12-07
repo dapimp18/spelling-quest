@@ -1,27 +1,29 @@
 # Spelling Quest
 
-A small, static web app for helping a child learn weekly spelling words: practice with **Look-Say-Cover-Write-Check**, **Listen & Spell** (dictation), and a mixed **Quick Quiz** mode. Built with plain HTML/CSS/JS so it can be hosted for free on GitHub Pages &mdash; no server, database or build step required.
+A small, static web app for helping children learn weekly spelling words: practice with **Look-Say-Cover-Write-Check**, **Listen & Spell** (dictation), and a mixed **Quick Quiz** mode. Built with plain HTML/CSS/JS so it can be hosted for free on GitHub Pages &mdash; no server, database or build step required.
 
 ## How it works
 
-- **Home** (`index.html`) &mdash; shows this week's list and how many words are mastered.
-- **Practice** (`practice.html`) &mdash; your daughter picks a mode and works through the list. Words she gets wrong come back around again in the same session; two correct answers in a row marks a word "mastered". The browser speaks each word aloud (via the Web Speech API) so she can practice by ear too.
+- **Home** (`index.html`) &mdash; shows this week's list for the chosen class and how many words are mastered.
+- **Practice** (`practice.html`) &mdash; pick a mode and work through the list. Words you get wrong come back around again in the same session; two correct answers in a row marks a word "mastered". The browser speaks each word aloud (via the Web Speech API) so you can practice by ear too.
 
-The word list lives in `data/words.json` and is published as part of the site, so every device that opens it sees the same list, no accounts or sync setup needed. Practice progress is saved per-device in the browser (`localStorage`).
+### Classes
+
+The app supports two classes/year groups: **Year 5/6** and **Year 3/4**. A visitor picks their class the first time they open the app (a header dropdown lets them switch later), and that choice is remembered on their device. Each class has its own word list, published as `data/words-year5-6.json` and `data/words-year3-4.json` &mdash; so updating one class's words never affects the other &mdash; and its own practice progress, saved per-device in the browser (`localStorage`).
 
 ### Adding the weekly words
 
-Words aren't entered in the app itself. There are two ways to add them:
+Words aren't entered in the app itself. There are two ways to add them, and both require saying which class the words are for:
 
 **From Claude Code**, using the `/add-words` skill, from this project's directory:
 
 ```
-here's this week's spelling list: excellent, existence, foreign, voyage, disaster
+here's this week's Year 5/6 spelling list: excellent, existence, foreign, voyage, disaster
 ```
 
-Claude generates a kid-friendly memory hint and an example sentence for each word, writes them into `data/words.json`, and commits + pushes automatically.
+Claude generates a kid-friendly memory hint and an example sentence for each word, writes them into that class's `data/words-<class>.json`, and commits + pushes automatically.
 
-**From anywhere on the web**, using the [submission form](https://dapimp18.github.io/spelling-quest/submit.html) (`submit.html`). Typing the words there opens a pre-filled GitHub issue; after you (the repo owner) create it, a GitHub Action calls Claude via the Anthropic API to generate the same hints/sentences, publishes `data/words.json`, and comments back on the issue. See **Setting up the submission form** below &mdash; it needs a one-time Anthropic API key.
+**From anywhere on the web**, using the [submission form](https://dapimp18.github.io/spelling-quest/submit.html) (`submit.html`). Pick the class, type the words, and submitting opens a pre-filled GitHub issue; after an authorized submitter creates it, a GitHub Action calls Claude via the Anthropic API to generate the same hints/sentences, publishes that class's `data/words-<class>.json`, and comments back on the issue. See **Setting up the submission form** below &mdash; it needs a one-time Anthropic API key.
 
 Either way, GitHub Pages picks up the change within about a minute.
 
@@ -66,5 +68,5 @@ then open `http://localhost:4173`.
 ## Notes
 
 - Word pronunciation uses the browser's built-in text-to-speech, so quality depends on the device/browser (Chrome, Edge and Safari all support it well; make sure the device isn't muted).
-- There's no login and no backend: all data lives in the published `data/words.json` file and, for practice progress, each device's browser storage.
+- There's no login and no backend: all data lives in the published `data/words-year5-6.json` / `data/words-year3-4.json` files and, for practice progress and the chosen class, each device's browser storage.
 - `manifest.json` pins this app's installable-webapp identity (`id`/`scope`/`start_url`) to `/spelling-quest/`, so "Add to Home Screen" treats it as a separate app from anything else hosted under the same `github.io` account (e.g. other GitHub Pages projects on the same username).

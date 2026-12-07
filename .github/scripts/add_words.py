@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
-"""Turn an issue body's raw word list into data/words.json, using Claude to
-generate hints and example sentences. Invoked by .github/workflows/add-words.yml.
+"""Turn an issue body's raw word list into data/words-<class>.json, using
+Claude to generate hints and example sentences. Invoked by
+.github/workflows/add-words.yml.
 
 Reads:
   ISSUE_BODY       - the GitHub issue body text
   ANTHROPIC_API_KEY - used implicitly by the anthropic client
 
-Writes data/words.json and prints a short Markdown summary to stdout (the
-workflow captures it for the confirmation comment).
+Writes data/words-<class>.json and prints a short Markdown summary to stdout
+(the workflow captures it for the confirmation comment).
 """
 import json
 import os
@@ -18,7 +19,12 @@ from datetime import date, datetime, timedelta, timezone
 import anthropic
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-WORDS_PATH = os.path.join(REPO_ROOT, "data", "words.json")
+
+# Keep in sync with CLASSES in assets/app.js and CLASS_LABELS in submit.html.
+CLASSES = {
+    "year5-6": "Year 5/6",
+    "year3-4": "Year 3/4",
+}
 
 
 def fail(message):
@@ -55,6 +61,18 @@ def coming_monday(today=None):
 
 def slugify(word):
     return re.sub(r"[^a-z0-9]+", "", word.lower())
+
+
+def resolve_class(body):
+    """Which class's file to write to. Defaults to year5-6 for submissions
+    made before the Class field existed. Whitelisted against CLASSES so a
+    stray value in the issue body can never pick an arbitrary file path."""
+    raw = parse_field(body, "Class").strip().lower()
+    if not raw:
+        return "year5-6"
+    if raw not in CLASSES:
+        fail(f"Unknown class {raw!r} in submission (expected one of: {', '.join(CLASSES)}).")
+    return raw
 
 
 def generate_hints_and_sentences(words):
@@ -100,6 +118,8 @@ def main():
     body = os.environ.get("ISSUE_BODY", "")
     raw_words = parse_field(body, "Words")
     label = parse_field(body, "Label")
+    class_id = resolve_class(body)
+    class_label = CLASSES[class_id]
 
     words = parse_words(raw_words)
     if not words:
@@ -127,11 +147,14 @@ def main():
         "updatedAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z"),
     }
 
-    with open(WORDS_PATH, "w") as f:
+    words_path = os.path.join(REPO_ROOT, "data", f"words-{class_id}.json")
+    with open(words_path, "w") as f:
         json.dump(payload, f, indent=2)
         f.write("\n")
 
-    summary_lines = [f"**{label}** &mdash; {len(entries)} words published:", ""]
+    rel_path = os.path.relpath(words_path, REPO_ROOT)
+
+    summary_lines = [f"**{class_label} &mdash; {label}** &mdash; {len(entries)} words published:", ""]
     summary_lines += [f"- **{e['word']}** &mdash; {e['hint']}" for e in entries]
     summary = "\n".join(summary_lines)
 
@@ -139,6 +162,8 @@ def main():
     if github_output:
         with open(github_output, "a") as f:
             f.write(f"label={label}\n")
+            f.write(f"class_label={class_label}\n")
+            f.write(f"file={rel_path}\n")
             delimiter = "SUMMARY_EOF"
             f.write(f"summary<<{delimiter}\n{summary}\n{delimiter}\n")
 

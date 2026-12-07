@@ -1,6 +1,7 @@
 // Interactive practice engine: mode picker, session runner, scoring, word diff.
 const main = document.getElementById("main");
 
+let classId = null;
 let list = null;
 let progress = {};
 let session = null; // { mode, queue: [{word, requeues}], index, total, correctFirstTry, order }
@@ -10,14 +11,29 @@ function esc(str) {
 }
 
 async function init() {
-  list = Store.getList();
-  progress = Store.getProgress();
+  const classSelect = document.getElementById("class-select");
+  classId = ClassSwitcher.init(classSelect);
+
+  if (!classId) {
+    main.innerHTML = `
+      <div class="card">
+        <div class="empty-state">
+          <div class="icon">🏫</div>
+          <p>Choose your class first.</p>
+          <p class="help-text">Pick a class from the menu above, or on the <a href="index.html">Home</a> page.</p>
+        </div>
+      </div>`;
+    return;
+  }
+
+  list = Store.getList(classId);
+  progress = Store.getProgress(classId);
   renderModePicker();
 
-  const remote = await GitHub.loadLatest();
+  const remote = await GitHub.loadLatest(classId);
   if (remote && (!list || new Date(remote.updatedAt) > new Date(list.updatedAt || 0))) {
     list = remote;
-    Store.setList(list);
+    Store.setList(classId, list);
     renderModePicker();
   }
 }
@@ -247,7 +263,7 @@ function checkAnswer(word, typed, roundType) {
     }
   }
   session.seenIds.add(word.id);
-  Store.setProgress(progress);
+  Store.setProgress(classId, progress);
 
   main.innerHTML = `
     <div class="card">
